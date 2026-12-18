@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanzoai/authz/edge"
+	"hanzo.ai/authz/edge"
 )
 
 // Who is the caller, as IAM attests them. Nothing here is read from a header
