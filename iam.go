@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"hanzo.ai/authz"
 	"hanzo.ai/authz/edge"
 )
 
@@ -30,8 +31,14 @@ type Gate struct{ v *edge.Verifier }
 // IAM, short enough that a rotation lands without a restart.
 const keyLife = time.Minute
 
-func NewGate(jwks string, issuers, audiences []string) *Gate {
-	return &Gate{v: edge.NewVerifier(jwks, issuers, audiences, keyLife)}
+// NewGate constructs a Gate backed by IAM's edge verifier.
+//
+// By default it enforces pure post-quantum MLDSA65 JWT verification only and
+// rejects classical RSA/ECDSA (RS256/ES256/etc.) fail-closed. Legacy classical
+// algorithms are disabled unless a caller explicitly passes
+// [authz.WithLegacyClassicalCrypto].
+func NewGate(jwks string, issuers, audiences []string, opts ...authz.VerifyOption) *Gate {
+	return &Gate{v: edge.NewVerifier(jwks, issuers, audiences, keyLife, opts...)}
 }
 
 // Read verifies a bearer and says who holds it.
